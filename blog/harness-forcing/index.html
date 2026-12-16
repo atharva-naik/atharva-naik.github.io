@@ -142,7 +142,22 @@ reference solution) and trains a single-call student on its own samples. On-poli
 2026</a>) inserts reminders, triggered by rules, a judge model and test diagnostics, into the teacher's context
 for long-horizon coding agents. In both, the harness changes only what the teacher <em>sees</em>, which makes them forms of
 privileged-information distillation, and the student can only learn behavior that the model already shows when
-prompted. Harness Forcing instead forces the behavior itself, which is what a tool the model never calls requires. Our
+prompted. Harness Forcing instead forces the behavior itself, which is what a tool the model never calls requires.</p>
+<p>Harness Annealing (<a href="#ref-annealing">Yang et al., 2026</a>) also moves control from the harness into the model. It fine-tunes
+on GPT-5.5 trajectories collected under progressively weaker harnesses, removing answer verification, then the
+workflow, then state tracking, so that the model performs these functions itself with only its tools left. Its aim
+differs from ours: it internalizes the harness's scaffolding, whose behavior a stronger teacher already shows, and
+removes that scaffolding at deployment. We keep the harness and its tools and internalize only the <em>triggers</em>: the
+student still calls <code>forecast</code> and <code>flush</code>, but decides on its own when to call them. The trajectories differ too.
+Ours are written by the model itself, and rewritten so that each forced action follows from what the agent could see;
+Harness Annealing drops harness cues from some of its inputs while keeping the teacher's responses. ReSum (<a href="#ref-resum">Wang et
+al., 2026</a>) inserts a behavior into the model's own rollouts during RL: on math problems, it injects a
+summarization phrase at random points of the chain of thought, masks the phrase where the model summarized on its own,
+and compares the resulting branches when computing the advantage. Harness Forcing places the behavior where a trigger
+computed from the context calls for it, lets the model write its content through a tool call, and distills the result
+instead of using it within RL; a ReSum-style comparison of forced and unforced branches is one way forced rollouts
+could serve a later RL stage.</p>
+<p>Our
 restart is closest to Fork-and-Flush (<a href="#ref-forkflush">Cai et al., 2026</a>), which restarts auto-research agents from a
 fresh context, keeping the workspace, to escape "idea basins"; we run no parallel forks, and the restart is a tool the
 agent can call itself.</p>
@@ -700,6 +715,8 @@ to explore. We are grateful to the Chalk team for their support throughout the p
 <li><a id="ref-snell"></a>Snell, C., Klein, D., &amp; Zhong, R. (2022). Learning by Distilling Context. arXiv:2209.15189.</li>
 <li><a id="ref-lupi"></a>Vapnik, V., &amp; Vashist, A. (2009). A New Learning Paradigm: Learning Using Privileged Information. Neural Networks, 22(5–6), 544–557.</li>
 <li><a id="ref-ontheclock"></a>Wang, A., et al. (2026). On the Clock: Towards Punctual and Productive Time-Budgeted AI Agents. arXiv:2610.10833.</li>
+<li><a id="ref-resum"></a>Wang, X., Ma, Z., Wang, Y., Yang, S., Huang, H., Li, R., Wang, P., &amp; Chu, X. (2026). ReSum: Synergizing LLM Reasoning and Summarization with Reinforcement Learning. arXiv:2606.13316.</li>
+<li><a id="ref-annealing"></a>Yang, Y., Chai, H., &amp; Wen, Y. (2026). Harness Annealing: Learning to Act with Less External Control. arXiv:2610.01235.</li>
 <li><a id="ref-yu"></a>Yu, P., Xu, J., Weston, J., &amp; Kulikov, I. (2024). Distilling System 2 into System 1. arXiv:2407.06023.</li>
 <li><a id="ref-star"></a>Zelikman, E., Wu, Y., Mu, J., &amp; Goodman, N. D. (2022). STaR: Bootstrapping Reasoning With Reasoning. arXiv:2203.14465.</li>
 <li><a id="ref-ophsd"></a>Zhao, Z., Ma, L., &amp; Zhang, W. (2026). Training with Harnesses: On-Policy Harness Self-Distillation for Complex Reasoning. arXiv:2605.08741.</li>
