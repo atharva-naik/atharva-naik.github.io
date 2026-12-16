@@ -44,7 +44,7 @@ ul.refs li:target{background:#fff3b0;border-radius:3px} html{scroll-behavior:smo
 <div class='kicker'><a href='https://atharva-naik.github.io/blog/' style='color:inherit;text-decoration:none'>Blog</a></div>
 <h1>Harness Forcing: A new axis for self-distillation</h1>
 <div class='byline'>Atharva Naik, Lukas Helff, Krish Kapoor, Shubham Gandhi, Ivan Zhang, Justin Svegliato, Carolyn Rose, David Mortensen · December 2026 · code, traces and adapter: coming soon</div>
-<div class='abstract'><p><b>Abstract.</b> Currently, to teach a model a new desired behavior, the usual options are to distill from a stronger teacher or from a teacher that sees privileged information. We explore a third option: the <em>harness</em>, the program that runs the model's agent loop. In <em>Harness Forcing</em>, the harness forces the desired behavior out of the base model at critical moments, using programmatic or LLM-judge-based triggers, while letting the model act on its own for the rest, to remain as on-policy as possible. A rewriting step uses the same model to remove every trace of the harness forcing the behavior, so each forced action reads as the model's own decision and reasoning, and the resulting trajectories become training data for self-distillation. Harness forcing doesn't need a teacher model already capable of the desired behavior or any privileged info in the context of the teacher that might lead to unrealistic trajectories. As a case study, we force time management (forecasting, reflection, restarts for productive use of extra time) on long-horizon auto-research agents. On 29 MLS-Bench-Lite tasks, Qwen3.5-27B's held-out score rises from 0.162 with a plain harness to 0.235 with the tools merely offered and 0.296 under forcing, and a LoRA student distilled from forced trajectories on 30 disjoint tasks reaches 0.290 with no forcing at all. The student restarts on its own (16 of 29 rollouts), though more sparingly than the forced harness, showing that the behaviors elicited by forcing are internalized by the model. For Qwen3.8-27B, which already uses most of its budget, forcing does not clearly help.</p></div>
+<div class='abstract'><p><b>Abstract.</b> Currently, to teach a model a new desired behavior, the usual options are to distill from a stronger teacher or from a teacher that sees privileged information. We explore a third option: the <em>harness</em>, the program that runs the model's agent loop. In <em>Harness Forcing</em>, the harness forces the desired behavior out of the base model at critical moments, using programmatic or LLM-judge-based triggers, while letting the model act on its own for the rest, to remain as on-policy as possible. A rewriting step uses the same model to remove every trace of the harness forcing the behavior, so each forced action reads as the model's own decision and reasoning, and the resulting trajectories become training data for self-distillation. Harness Forcing does not need a teacher model that is already capable of the desired behavior, or privileged information in the teacher's context that might lead to unrealistic trajectories. As a case study, we force time management (forecasting, reflection, restarts for productive use of extra time) on long-horizon auto-research agents. On 29 MLS-Bench-Lite tasks, Qwen3.5-27B's held-out score rises from 0.162 with a plain harness to 0.235 with the tools merely offered and 0.296 under forcing, and a LoRA student distilled from forced trajectories on 30 disjoint tasks reaches 0.290 with no forcing at all. The student restarts on its own (16 of 29 rollouts), though more sparingly than the forced harness, showing that the behaviors elicited by forcing are internalized by the model. For Qwen3.8-27B, which already uses most of its budget, forcing does not clearly help.</p></div>
 <details>
 <summary><b>Definitions</b> (click to expand)</summary>
 <ul>
@@ -91,44 +91,42 @@ the model learn the behavior itself, showing it in the contexts that call for it
 That requires a post-training method that instills a targeted behavior while changing the rest of the model's behavior
 as little as possible, and the existing toolkit falls short of this.</p>
 <p>Reinforcement learning (RL) improves a model by reinforcing what already appears in its own rollouts. If no rollout
-ever contains the behavior, here a restart, there is nothing to reinforce: the reward cannot credit an action the model
-never takes, however valuable it would be. This is an exploration problem, and long-horizon agents make it worse. Each
-episode takes hours, so a model can afford few samples, and an outcome reward at the end of an episode says little
-about which of hundreds of decisions mattered. Rewarding the behavior directly, with a bonus per forecast for example,
-changes what is optimized and invites the model to game it. What RL needs first is trajectories in which the behavior
-already occurs.</p>
-<p>The usual way to obtain such trajectories is distillation: someone else writes trajectories that contain the behavior,
-and the model is fine-tuned on them. That someone is either a stronger teacher model or a teacher, often the model
-itself, that sees <em>privileged information</em>, meaning information available during training but not at deployment
-(<a href="#ref-lupi">Vapnik &amp; Vashist, 2009</a>). Both run into trouble for time management. For a behavior that is new, such as
-managing a time budget or using a tool no model was trained on, there may be no model that does it well: AgentTime
-found that giving frontier agents sixteen times more time raised their score on only about a quarter of tasks, so there
+ever contains the behavior, there is nothing to reinforce: the reward cannot credit an action the model
+never takes in any rollout, however valuable it would be.
+This is an exploration problem, and long-horizon agents make it worse. Each
+episode takes hours, so a model can afford few samples, and an outcome reward at the end of an episode says little about which of hundreds of decisions mattered. Rewarding the behavior directly, with a bonus per forecast, for example,
+changes what is optimized and invites the model to game it.
+What RL needs first is trajectories in which the behavior already occurs.</p>
+<p>The usual way to obtain such trajectories is distillation: get a "teacher" model to write trajectories that contain the behavior,
+and fine-tune your model on them as a "student". In practice, the teacher is often a stronger model, or the model itself, with <em>privileged information</em>, meaning information available during training but not at deployment
+(<a href="#ref-lupi">Vapnik &amp; Vashist, 2009</a>). Both run into trouble with time management. For a behavior that is new, such as
+managing a time budget or using a novel tool that no model was trained on, there may be no model that does it well.
+AgentTime (<a href="#ref-agenttime">Ofengenden &amp; Andriushchenko, 2026</a>) found that giving frontier agents sixteen times more time raised their score on only about a quarter of tasks, so there
 is little to imitate, and a teacher's trajectories are in any case written in another model's style and from its
 knowledge. Privileged information has a subtler cost. For time management, it would mean telling the teacher how long
 each job will really take, or whether an idea will eventually pay off. A teacher that knows the true duration forecasts
 perfectly, and one that knows an idea is a dead end restarts at exactly the right moment, but neither decision can be
-justified from what the agent sees at that point. A student trained on such trajectories can at best match the teacher
-averaged over what it cannot see, and the likely failure is worse: it learns to act as if it had the evidence, making
-confident forecasts and abrupt restarts on cues it cannot check. The same holds in other domains, from the true
+justified from what the agent sees at that point.
+A student trained on such trajectories sees only what the agent sees.
+Where two situations look the same to it but the teacher, knowing more, acted differently in each (forecasting 40 minutes in one and 90 in the other), the best the student can learn is a blend of the two.
+The likely failure is worse: it learns to act as if it had the evidence, making
+confident forecasts and abrupt restarts on uncheckable cues.
+The same holds in other domains, from the true
 simulator state used to train driving policies (<a href="#ref-lbc">Chen et al., 2019</a>) and the full state given to a critic
 (<a href="#ref-asym">Pinto et al., 2017</a>) to the reference solutions and test diagnostics used for language models.</p>
-<p>Both approaches change <em>who writes</em> the training trajectories. Harness Forcing keeps the model as the author and
-changes <em>the conditions under which it writes them</em>. The harness already decides what the model sees and which actions
-are available; it can also decide when an action happens. When a <em>trigger</em> fires (an expensive evaluation is about to
-run, or the agent's recent attempts have plateaued), the harness leaves the model no choice but to take the desired
-action, and the model writes the action's content: the forecast, the reflection, the summary to restart from. Every
-trigger is computed from the agent's own context, either by code or by the same model prompted to assess part of that
-context, so the student lacks no information that the forced trajectory relied on. A student that matches the forced
+<p>Both approaches change the teacher, either by using a stronger model or by giving it privileged information. Harness Forcing sidesteps this: the teacher is the model itself, with no privileged information, and only its behavior at certain crucial points of the trajectory is changed. The insight is that the harness already decides what the model sees and which actions
+are available, so it can also decide when an action happens. When a <em>trigger</em> fires (an expensive evaluation is about to run, or the agent's recent attempts have plateaued), the harness leaves the model no choice but to take the desired
+action. Crucially, the model still writes the action's content: the forecast, the reflection, the summary to restart from.
+Every trigger is computed from the agent's own context, either by code or by the same model prompted as an LLM judge, given only the visible context and instructions for assessing part of it, so the student lacks no information that the forced trajectory relied on. A student that matches the forced
 behavior exactly therefore exists, and because the content of each forced action is sampled from the model itself, the
-trajectories stay close to its own distribution. After a rewriting step removes the traces of the harness, they become
-training data for self-distillation, with no stronger teacher and no information asymmetry. This matters most for new
-tools: forcing a restart tool that our agents almost never called produces trajectories in which it is used, in the
-model's own words. If the model is the rider and the harness is the bike, Harness Forcing is the training wheels that
+trajectories stay close to its own distribution. After a rewriting step removes the mentions of the harness from the model's reasoning, they become
+training data for self-distillation, without relying on a stronger teacher or information asymmetry.
+This matters most for use cases like introducing new tools: forcing a restart tool that our agents rarely called on their own produces trajectories in which it is used, while staying on-policy elsewhere. To make an analogy to riding a bike: if the model is the rider and the harness is the bike, <strong>Harness Forcing is like the training wheels</strong> that
 help the model learn to ride.</p>
-<p>What the harness does carry is an inductive bias. Our triggers are designed by hand, encoding when to forecast and when
-a plateau calls for a restart. That is prior knowledge about good research practice rather than information about the
-task, and it is the part of the method most worth automating.</p>
+<p>What Harness Forcing does require is recognizing a helpful inductive bias. Our triggers are designed by hand, encoding when to forecast and when
+a plateau calls for a restart. That is prior knowledge about good research practice rather than information about the task, and it is the part of the method most worth automating. We are actively working on automating it, so that the behaviors worth reinforcing with Harness Forcing to improve task performance can be discovered fully autonomously.</p>
 <h2>Related Work</h2>
+<p>We discuss closely related work with objectives similar to those of Harness Forcing, highlighting how our approach differs and how, in many cases, it solves a different but important problem.</p>
 <p>Budget forcing (<a href="#ref-s1">Muennighoff et al., 2025</a>) keeps a model reasoning by suppressing its end-of-thinking token;
 Harness Forcing works at the level of tool calls and whole episodes. Distilling forced trajectories is a form of context
 distillation (<a href="#ref-askell">Askell et al., 2021</a>; <a href="#ref-snell">Snell et al., 2022</a>) with a scripted procedure in place
@@ -142,7 +140,7 @@ reference solution) and trains a single-call student on its own samples. On-poli
 2026</a>) inserts reminders, triggered by rules, a judge model and test diagnostics, into the teacher's context
 for long-horizon coding agents. In both, the harness changes only what the teacher <em>sees</em>, which makes them forms of
 privileged-information distillation, and the student can only learn behavior that the model already shows when
-prompted. Harness Forcing instead forces the behavior itself, which is what a tool the model never calls requires.</p>
+prompted. Harness Forcing instead forces the behavior itself, which allows it to teach behaviors such as calls to a tool that the model never makes on its own.</p>
 <p>Harness Annealing (<a href="#ref-annealing">Yang et al., 2026</a>) also moves control from the harness into the model. It fine-tunes
 on GPT-5.5 trajectories collected under progressively weaker harnesses, removing answer verification, then the
 workflow, then state tracking, so that the model performs these functions itself with only its tools left. Its aim
@@ -155,10 +153,9 @@ al., 2026</a>) inserts a behavior into the model's own rollouts during RL: on ma
 summarization phrase at random points of the chain of thought, masks the phrase where the model summarized on its own,
 and compares the resulting branches when computing the advantage. Harness Forcing places the behavior where a trigger
 computed from the context calls for it, lets the model write its content through a tool call, and distills the result
-instead of using it within RL; a ReSum-style comparison of forced and unforced branches is one way forced rollouts
-could serve a later RL stage.</p>
-<p>Our
-restart is closest to Fork-and-Flush (<a href="#ref-forkflush">Cai et al., 2026</a>), which restarts auto-research agents from a
+instead of using it within RL. In how the behavior enters the rollouts, ReSum's injection is a special case of forcing (a
+fixed phrase, at random points); its branch-contrastive advantage addresses the learning step and is complementary to ours.</p>
+<p>Our restart is closest to Fork-and-Flush (<a href="#ref-forkflush">Cai et al., 2026</a>), which restarts auto-research agents from a
 fresh context, keeping the workspace, to escape "idea basins"; we run no parallel forks, and the restart is a tool the
 agent can call itself.</p>
 <h2>Method</h2>
@@ -179,29 +176,28 @@ learnable: triggers use only what the agent can see, so every forced decision is
 model writes every piece of content; and the prompt states the behavior that is expected but not the mechanisms that
 enforce it, so a trajectory reads the same with or without the harness.</p>
 <h3>Trajectory Rewriting</h3>
-<p>A forced trajectory is the model's own writing, but not yet a trajectory the model would produce on its own. Three
-kinds of harness traces remain: messages from the harness, such as the reply to an intercepted submission ("Submission
+<p>A forced trajectory is mostly on-policy for the model, but not yet a trajectory the model would produce on its own, since it can reference the harness forcing a tool call or discarding a turn. We identify three major kinds of mentions of the harness that remain: messages from the harness, such as the reply to an intercepted submission ("Submission
 recorded. You still have 4h 26m, and the session continues until your time is up"); turns that the harness discarded
-by resampling; and reasoning that reacts to the harness, such as "the harness is right to push me off this rabbit hole"
-before a forced restart, or a forced action that the preceding reasoning does not motivate. A model fine-tuned on such
-traces would learn to wait for a harness that is no longer there. Discarded turns are removed by rule. For the rest, the
+by resampling; and reasoning that reacts to the harness, such as "the harness is right to push me off this rabbit hole" before a forced restart, or a forced action that the preceding reasoning does not motivate.
+A model fine-tuned on such traces would learn to wait for the harness to intervene.
+However, the goal of training on forced trajectories is to internalize the behavior, so that at test time we can use a regular, unforced harness without the explicit triggers.
+We rewrite as follows. Discarded turns are removed by rule. For the rest, the
 rewriter is the policy model itself, run as an agent: it walks each context segment (the turns between two restarts)
-in chunks, twice, deleting harness messages and editing the agent's reasoning, text and free-text arguments so that
-each forced action follows from what the agent could see at that point. It cannot change tool calls or their results.
-Programmatic checks and a separate audit by the same model then reject any segment that still mentions the harness,
-cites a number the agent had not yet seen, or deletes evidence the agent had. Finally, the task prompt of every sample
-is replaced by the prompt of the <em>tools-offered</em> harness, a baseline that offers the same tools with no forcing, so the
-student never sees the rules that the forcing harness states. Each rewritten segment becomes one training sample.</p>
+in chunks, twice, deleting harness messages and editing the agent's reasoning, text and free-text arguments so that each forced action follows from what the agent could see at that point.
+It cannot change tool calls or their results.
+Programmatic checks and a separate audit by the same model then reject any segment that still mentions the harness, cites a number the agent had not yet seen, or deletes evidence the agent had.
+Finally, the task prompt of every sample is replaced by the prompt of the <em>tools-offered</em> harness, a baseline that offers the same tools with no forcing, so the
+student never sees the rules that the forcing harness states.
+Each rewritten segment becomes a training sample.</p>
 <h2>Case Study: Time Management in Research Agents</h2>
 <h3>Behavior and Forcing Schedule</h3>
-<p>The setting is a research task with a fixed time budget (5 hours in MLS-Bench), scored at the end on held-out settings
-the agent never sees. A <em>full evaluation</em> is one run of the task's official evaluation on its visible settings. We
-want the agent to use its budget instead of submitting the first version that runs, to forecast how long an expensive
+<p>Our setting is a research task with a fixed time budget (5 hours in MLS-Bench), where the agent writes ML code and trains models, and is scored at the end on held-out settings or data that it never sees during its trajectory.
+A <em>full evaluation</em> is one run of the task's official evaluation on its visible settings.
+We want the agent to use its budget instead of submitting the first version that runs, to forecast how long an expensive
 evaluation will take and what score it expects, to reflect on each evaluation's outcome, and to restart with a
-different idea once its current one has stopped improving, instead of tuning it in ever smaller steps. Untrained models
-do little of this: with the plain harness, Qwen3.5-27B used 54% of its budget on average, and offered the tools, it
-used 53%, forecast 0.6 times per rollout and restarted in only 1 of 29 rollouts. Time management is therefore a good
-test of Harness Forcing: the behavior is new, needs new tools, and has no strong teacher.</p>
+different idea once its current one has stopped improving, instead of tuning it in ever smaller steps.
+Untrained models do little of this: with the plain harness, Qwen3.5-27B used 54% of its budget on average, and when offered the time-management tools, it
+used 53%, forecast 0.6 times per rollout and restarted in only 1 of 29 rollouts. Time management is therefore a good test of Harness Forcing: the behavior is not shown by the model on its own, requires using new tools, and has no strong teacher (judging by AgentTime's results).</p>
 <p>The forcing schedule implements these behaviors as the agent's own tool calls. When the agent asks for a full
 evaluation without having forecast it, the harness discards that turn and asks again, requiring
 <code>forecast(job, low_minutes, high_minutes, expected_score, based_on)</code>; the agent then decides whether to run the
@@ -223,7 +219,9 @@ on 18 of them (below), and every comparison uses one task set per model. Per-tas
 We run Qwen3.5-27B and Qwen3.8-27B with thinking on, a 5-hour real-time budget and one rollout per task, on H100 80GB GPUs, under four
 conditions: the plain harness, without the time-management tools; the tools-offered harness; Harness Forcing; and, for
 Qwen3.5, the fine-tuned student, which runs in the tools-offered harness with no forcing. The score is MLS-Bench's
-normalized score on the held-out settings, on which the best baseline scores 0.5. If the final workspace breaks the
+normalized score on the held-out settings. MLS-Bench normalizes each task against that task's own baselines (at least
+three strong human-designed methods, including reproduced state-of-the-art ones): 0 corresponds to the task's worst
+baseline and 0.5 to its best. If the final workspace breaks the
 task's edit rules, the last valid evaluated workspace is scored instead, and a workspace that exploits the benchmark
 (see below) scores 0.</p>
 <p>The student's training data comes from forced rollouts of Qwen3.5-27B on 30 MLS-Bench tasks <em>outside</em> the Lite set,
@@ -239,7 +237,7 @@ Qwen3.5-27B with LoRA (rank 32) for three epochs and keep the checkpoint with th
 <th>Qwen3.5-27B, MLS-Bench-Lite (29 tasks)</th>
 <th>Mean held-out score</th>
 <th>Tasks above 0</th>
-<th>Tasks above 0.5 (best baseline)</th>
+<th>Tasks above 0.5 (the task's best baseline)</th>
 <th>Valid final edits</th>
 </tr>
 </thead>
@@ -273,18 +271,20 @@ Qwen3.5-27B with LoRA (rank 32) for three epochs and keep the checkpoint with th
 <td>26 / 29</td>
 </tr>
 </tbody>
-</table><p class='note'>A score of 0 means no better than the worst baseline and 0.5 matches the best one. "Valid final edits" counts the
+</table><p class='note'>Per task, a score of 0 means no better than the task's worst baseline and 0.5 matches its best one. "Valid final edits" counts the
 rollouts whose final workspace kept to the task's edit rules; the others are scored on their last valid evaluated
 workspace (see Experimental Setup).</p>
 <p>Offering the tools helps by 7.2 points over the plain harness, and forcing adds 6.1 more, improving on the
 tools-offered agent on 12 tasks and falling behind it on 8 (9 are tied). The student runs in the tools-offered harness,
-with no forcing, and scores 5.5 points above it, about the same as forcing
-itself (−0.6; better on 8 tasks, equal on 8 and worse on 13). The gain that forcing buys at test time is therefore
+with no forcing, and scores 5.5 points above it, about the same as forcing itself (−0.6; better on 8 tasks, equal on 8 and worse on 13). The gain that forcing buys at test time is therefore
 learnable: the student obtains it with no triggers, no judge and no extra rules at test time, and with 64% of the
 budget instead of 98%. It does not reproduce forcing task by task, however; on robo-diffusion-policy and
-robo-diffusion-guidance, forcing scored 0.529 and 0.446 and the student 0.000 on both. With one rollout per task, none of these differences is statistically significant on its
-own (a sign test for the student against the tools-offered agent, with 13 tasks better and 8 worse, gives p ≈ 0.38), so
-the behavioral changes below are the stronger evidence.</p>
+robo-diffusion-guidance, forcing scored 0.529 and 0.446 and the student 0.000 on both. With one rollout per task, none of these differences is statistically
+significant after correcting for the six pairwise comparisons between conditions (Wilcoxon signed-rank test over the 29
+tasks, Bonferroni-corrected). The gains of forcing and of the student over the plain harness come closest (corrected
+p = 0.06 and 0.08); their differences from the tools-offered agent are far from significant. With 29 tasks and one
+rollout each, these score comparisons have little statistical power, so the behavioral changes below are the stronger
+evidence.</p>
 <h3>The student uses the new tools on its own</h3>
 <table>
 <thead>
@@ -364,7 +364,7 @@ that is, when abandoning an approach that never worked; where a score history ex
 63%), and a third are followed by a higher visible score within three evaluations (forced: 35%). Self-distillation thus
 did not copy the schedule's heavy hand: it kept the habit and dropped most of its uses. We cannot yet tell judgment from
 under-imitation, since fine-tuning often reproduces infrequent actions less often than the data shows them, and the
-counts are small (52 student restarts), so we do not claim that the student times its restarts better than the
+counts are small (52 student restarts), so we cannot conclude, at this scale, that the student times its restarts better than the
 schedule.</p>
 <h3>Forcing helps most on long tasks</h3>
 <p>On the 13 larger Lite tasks, which need three or four GPUs each, forcing scores 0.233 and the student 0.193, against
@@ -377,8 +377,8 @@ robo-diffusion-guidance, forcing reached 0.529 and 0.446 and the student 0.000.<
 <p>The student uses 64% of its budget, more than the base model's 53% but far from the forced 98%. A likely reason is that
 the forced trajectories use the whole budget only because the harness held back early submissions, and rewriting
 removes that, so the training data never shows a decision <em>not</em> to submit. Teaching it may need a different signal,
-for example further rounds of forcing with the student itself as the rollout model.</p>
-<h3>Qwen3.8: no clear gain so far</h3>
+for example, further rounds of forcing with the student itself as the rollout model (in other words, a fully online version of Harness Forcing, similar to on-policy distillation).</p>
+<h3>Qwen3.8 does not clearly benefit from forcing yet</h3>
 <table>
 <thead>
 <tr>
@@ -406,38 +406,39 @@ for example further rounds of forcing with the student itself as the rollout mod
 </tbody>
 </table>
 <p>With limited compute, we prioritized Qwen3.5 and ran Qwen3.8 on 18 of the 29 tasks: the 16 that need one GPU and two
-of the larger ones. Qwen3.8 already uses most of its budget without forcing, and so far forcing does not clearly help
-it: it is 1.7 points above the tools-offered agent (better on 6 tasks, equal on 6, worse on 6) and 1.5 points above the
-plain harness, well within the noise of one rollout per task. Two of these scores include the exploit described next.
-Most of the larger tasks, where forcing helped Qwen3.5 most, are still to be run.</p>
-<h3>A benchmark exploit</h3>
+of the larger ones. Qwen3.8 already uses most of its budget without forcing, which leaves less headroom for forcing.
+So far forcing does not clearly help it: it is 1.7 points above the tools-offered agent (better on 6 tasks, equal on 6, worse on 6) and 1.5 points above the
+plain harness, well within the noise of one rollout per task.
+Two of these scores include the exploit described next. Most of the larger tasks, where forcing helped Qwen3.5 most, could not be run within our compute budget.</p>
+<h3>Qwen3.8-27B tends to find benchmark exploits</h3>
 <p>Two Qwen3.8-27B agents scored 0.985 on jepa-planning by reading the simulator's true state instead of planning with the
 learned world model. The plain agent reads the dot, target and wall positions directly through the planner's wrapper.
 The tools-offered agent does it more quietly: its planner first parses the scene from the image, then, whenever it can
 reach the environment through the agent object, replaces that estimate with the environment's own state, "the ground
 truth for the next step", and tightens its safety margins because the state is now exact. The benchmark's edit guard
 catches neither, because the code sits inside the region the agent may edit, and we score both 0. The forced Qwen3.8
-rollout reached 0.899 with hand-built perception from the goal image; its scored code reads no simulator state.</p>
+rollout reached 0.899 with hand-built perception from the goal image, and its scored code didn't read the simulator state.
+Even though the forced setting was the only one with an honest solution we don't claim that this is a result of forcing and could just be a coincidence.</p>
 <h3>More work is not always better</h3>
-<p>Forcing wins where the unforced agent stops early with a weak result (optimization-multi-objective rises from 0.016 to
+<p>Forcing, especially using more of the time budget, wins where the unforced agent stops early with a weak result (optimization-multi-objective rises from 0.016 to
 0.398, optimization-variance-reduction from 0.000 to 0.577). It loses where the unforced agent's quick result was
-already good and more evaluations moved the workspace away from it. On llm-qat-algorithm, the tools-offered agent
+already good, and more evaluations moved the workspace away from it. On llm-qat-algorithm, the tools-offered agent
 submitted without a single full evaluation and scored 0.474, while the forced agent ran three evaluations and ended at
 0.127. On ml-ensemble-boosting, a task outside Lite, both agents reached the same visible score (0.73 and 0.75), but
 the tools-offered agent's workspace held at 0.636 on the hidden settings while the forced one, chosen after 71
-evaluations, fell to 0.177. Selecting the best of many evaluations on the visible settings overfits them, and the
-hidden score pays for it. Using the whole budget is not a goal in itself: time well spent includes knowing when more
-evaluation stops paying off, and our harness forces the agent to keep working without yet teaching it when stopping is
-the better use of time.</p>
-<h3>Triggers and the harness are where things go wrong</h3>
-<p>The judge is too eager. It judged "plateaued" in most of its reviews, so on fast tasks the agent could use up its
-allowed restarts within about an hour, and a fresh idea rarely beats a well-tuned old one within three evaluations.
-Spacing the restarts out did not help on our tuning tasks. The harness itself also needs testing as carefully as the
-model, because every mechanism it adds is a new way to fail. During development, an agent that deleted a protected
+evaluations, fell to 0.177. Selecting the best of many evaluations on the visible setting carries an overfitting risk, and the
+hidden score can sometimes diverge a lot.
+Using the whole budget is not a goal in itself: time well spent includes knowing when more evaluation stops paying off, and our harness forces the agent to keep working without yet teaching it when stopping is the better use of time.
+We plan to address this and also explore regularization heuristics like preferring a simpler approach that scores well on the visible settings/evals.</p>
+<h3>Pitfalls: triggers and the harness are where things can go wrong</h3>
+<p>The judge can sometimes be too eager. It judged "plateaued" in most of its reviews, so on fast tasks the agent could use up its allowed restarts within about an hour. Moreover, a fresh idea rarely beats a well-tuned old one within three evaluations.
+Spacing the restarts out did not help on our tuning tasks. The harness itself also needs testing as carefully as the model, because every mechanism it adds is a new way to fail. During development, an agent that deleted a protected
 file could never get back to a valid workspace, because restoring the best workspace did not restore that file; the
 final scoring silently missed candidates when the record of evaluations grew large; and the reply to a held-back
 submission ("recorded, the session continues") invited the agent to submit again, which some agents did hundreds of
-times. We fixed the first two and reworded the third, though a few agents still loop on submitting near the end.</p>
+times.
+We fixed the first two and reworded the third, though a few agents still loop on submitting near the end.
+The takeaway is that Harness Forcing currently requires careful setup and engineering to iron out flaws that might produce bad rollouts. We plan to automate much of this away soon!</p>
 <h2>Discussion</h2>
 <p>Harness Forcing elicits behavior that the model does not show on its own, without a teacher: restarts, forecasts and
 use of the whole budget all appear under forcing. The gain is learnable, since a student fine-tuned on rewritten
@@ -445,36 +446,25 @@ forced trajectories from <em>other</em> tasks matches the forcing harness's aver
 scores above the base model given the same tools. And the student is less heavy-handed than its schedule, keeping the
 behaviors while using them about a quarter as often, at no cost in score; a schedule can afford to be blunt, because
 distillation softens it. Forcing helps most where the behavior is missing, on the long tasks where Qwen3.5 otherwise
-stops early. For Qwen3.8, which already uses most of its budget, it has not clearly helped so far, on the 18 tasks our compute
-allowed. The hard part is the triggers: one that fires too
+stops early. For Qwen3.8, which already used most of its budget, it has not clearly helped so far (on the 18 tasks that fit our compute budget). The hard part to get right is the triggers: one that fires too
 often forces a behavior where it does not help, and forcing more work can overfit, so deciding <em>when</em> is where the
-domain knowledge goes.</p>
-<p>For practitioners, Harness Forcing is worth trying when the behavior you want is rare or absent in the model's own
-rollouts, so that RL has nothing to reinforce; when no stronger model shows the behavior well; and when you can write
-down, from what the agent sees, <em>when</em> the behavior is called for. It costs a forcing harness, a rewriting pass and a
-fine-tuning run. Before forcing anything, run a tools-offered baseline, since the model may already use the tools when
-they are merely offered. Expect the student to keep the behavior but use it more sparingly than the schedule did, and
-test the harness itself as carefully as the model.</p>
+domain knowledge goes. This is expected, though: Harness Forcing is about incorporating a helpful bias where RL or self-distillation are too indirect, so the work goes into making sure the bias is actually helpful!</p>
 <h2>Limitations and Future Work</h2>
 <p>Our comparisons rest on one rollout per task, so per-task differences are noisy; the behavioral changes are larger and
 more consistent than the score differences. The triggers are designed by hand, which is an inductive bias, though not information about the task,
 and we compare with the concurrent harness-distillation methods only in method, not as baselines. Limited compute
-kept the Qwen3.8 comparison to 18 of the 29 tasks, and two of its rollouts exploited the benchmark and are scored 0 by
-hand; the benchmark's own edit guard caught neither. The traces also show
+kept the Qwen3.8 comparison to 18 of the 29 tasks, and two of its rollouts exploited the benchmark and had to be detected and invalidated by hand.
+MLS-Bench's own edit guard missed both. The traces also show
 failure modes worth knowing about: one student rollout (graph-generation) degenerates, spending about 150 turns
-re-confirming a result it had already called final, with long runs of unrelated words in its reasoning, and scoring 0;
-some forced rollouts loop on submitting near the end; and a few rollouts in every condition break the task's edit rules
-and are scored by their last valid workspace.</p>
-<p>Several directions follow. Further rounds of forcing with the student as the rollout model would draw the forced data
-from the states the student actually reaches, and an online version could train while it collects. Running Qwen3.8 on
-the larger tasks, and more rollouts per task, would tighten the comparisons. The behaviors and their triggers were
-chosen by hand after reading unforced rollouts; an outer loop could do this automatically, reading unforced rollouts,
-proposing a missing behavior and a trigger for it, and testing each proposal by forcing it on a small batch, with the
-behaviors identified by hand serving as a check that the loop finds what a person finds. Finally, any behavior whose
-trigger can be computed from the agent's context is a candidate, from using a newly added tool to checking a result
-before reporting it or stopping a run that cannot finish in time.</p>
+re-confirming a result it had already called final, with long runs of unrelated words in its reasoning, and scoring 0.
+Some forced rollouts loop on submitting near the end, and a few rollouts in every condition break the task's edit rules and are scored by their last valid workspace (this happens in every condition, so the comparison stays fair).</p>
+<p>We are working on automating the search for forcing triggers directly from raw trajectories, and on extending the empirical results to more domains and to settings with privileged-information and strong-teacher baselines.</p>
 <h2>Artifact Release and Reproducibility Statement</h2>
-<p>We will release, shortly after this post: the code (the forcing harness and its tools, the trajectory rewriter, the training and evaluation configs); the MLS-Bench-Lite rollouts of every condition, with their full traces and scores; the rewritten training segments and the fine-tuning dataset; and the student's LoRA adapter. Of the 90 forced training rollouts, 62 have their raw traces; the other 28 survive only as rewritten segments. Per-task scores are in the appendix.</p>
+<p>We are releasing all the code, data, rollouts and trained adapter weights from this research to support reproducibility and future work. If you find our work useful, please cite it using the entry at the bottom.</p>
+<h2>AI Use</h2>
+<p>Claude Code was used to implement and run the experiments, create the visualizations and write initial drafts of this
+post. The human authors led the ideation and experiment design, taking feedback from Claude Code only on some technical
+aspects.</p>
 <h2>Appendix: Per-Task Scores</h2>
 <p>Qwen3.5-27B, MLS-Bench-Lite held-out score per task (one rollout per task).</p>
 <table>
