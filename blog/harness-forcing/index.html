@@ -378,13 +378,13 @@ while its loss on all other text barely changed.</p>
 </tr>
 <tr>
 <td>All other assistant tokens</td>
-<td></td>
+<td>162,059</td>
 <td>0.297</td>
 <td>0.270</td>
 </tr>
 </tbody>
 </table>
-<p>The forced tool calls are a small fraction of the training data (1.3% of the 738,000 tokens scored), and for the base
+<p>The forced tool calls are a small fraction of the training data (5.8% of the 172,000 assistant tokens), and for the base
 model their names are among its most surprising tokens. The call that starts a restart has 2.6 times the loss of ordinary text, and
 the call that starts a reflection 1.9 times: these are the points the triggers pick, where the model would not have
 acted this way on its own. Everywhere else the trajectory is the model's own, and its loss is ordinary. Once a call is
@@ -392,7 +392,8 @@ forced, the rest of it, which the model writes, is less surprising: averaged ove
 for a restart and 0.398 for a reflection. The forecast is the exception: its call name is no more
 surprising than ordinary text (0.298), since the base model already forecast now and then when the tools were offered
 (0.6 times per rollout). Fine-tuning concentrated its change at these few points. The student's loss on the forced
-call names fell by 87 to 99%, on the whole calls by 23 to 33%, and on all other text by 9%.</p>
+call names fell by 87 to 99%, on the whole calls by 23 to 33%, and on all other text by 9% (Figure 2).</p>
+<figure><img alt="Figure 2: loss per token on one held-out training segment, base model and student" src="fig_token_loss.svg" /><figcaption>Figure 2. Loss per token on one held-out training segment, base model (top) and student (bottom). The forced calls are marked in blue; the dashed line is the 99th percentile of ordinary tokens across all 27 segments. Here the last reflection and the restart are the most surprising tokens in the segment; typically a forced call peaks lower, around the top tenth of ordinary tokens (median peaks 1.30 for restart, 0.94 forecast, 0.34 reflection). After training the student's loss on all seven calls is near zero, while ordinary text looks almost unchanged.</figcaption></figure>
 <h3>The student is less heavy-handed than its schedule</h3>
 <p>The forcing schedule restarts often, 7.0 times per rollout in 24 of 29 rollouts, and forecasts 25 times per rollout.
 The student, trained on those trajectories, keeps the behaviors but uses them far more sparingly: 1.8 restarts per
