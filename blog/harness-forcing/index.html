@@ -154,7 +154,13 @@ summarization phrase at random points of the chain of thought, masks the phrase 
 and compares the resulting branches when computing the advantage. Harness Forcing places the behavior where a trigger
 computed from the context calls for it, lets the model write its content through a tool call, and distills the result
 instead of using it within RL. In how the behavior enters the rollouts, ReSum's injection is a special case of forcing (a
-fixed phrase, at random points); its branch-contrastive advantage addresses the learning step and is complementary to ours.</p>
+fixed phrase, at random points); its branch-contrastive advantage addresses the learning step and is complementary to ours. Pedagogical RL (<a href="#ref-pedrl">Chakraborty, Ziems
+et al., 2026</a>) trains a self-teacher that sees privileged information to produce trajectories that are
+both correct and learnable by the student, penalizing tokens the student finds highly surprising, and the student
+down-weights such tokens when it imitates. Harness Forcing uses no privileged information, and its forced actions are
+often high-surprisal tokens for the base model, since they are behavior the model does not show on its own: the base
+model's loss on the forced restart and reflection calls is 2.6 and 1.9 times its loss on other text (Results); a
+student that discounted surprising tokens would learn little from them.</p>
 <p>Our restart is closest to Fork-and-Flush (<a href="#ref-forkflush">Cai et al., 2026</a>), which restarts auto-research agents from a
 fresh context, keeping the workspace, to escape "idea basins"; we run no parallel forks, and the restart is a tool the
 agent can call itself.</p>
@@ -695,6 +701,7 @@ to explore. We are grateful to the Chalk team for their support throughout the p
 <ul class='refs'>
 <li><a id="ref-askell"></a>Askell, A., et al. (2021). A General Language Assistant as a Laboratory for Alignment. arXiv:2112.00861.</li>
 <li><a id="ref-forkflush"></a>Cai, Z., Ziakas, C., Kontonis, V., Pearce, T., Sen, S., Krishnamurthy, A., Garg, S., &amp; Papailiopoulos, D. (2026). Fork-and-Flush: Escaping Idea Basins in Autoresearch Agents. arXiv:2610.07447.</li>
+<li><a id="ref-pedrl"></a>Chakraborty, S., Ziems, N., Huang, F., Jiang, M., Bedi, A. S., &amp; Khattab, O. (2026). Pedagogical RL: Teaching Models to Teach Themselves from Privileged Information. Blog post, https://noahziems.com/pedagogical-rl.</li>
 <li><a id="ref-lbc"></a>Chen, D., Zhou, B., Koltun, V., &amp; Krähenbühl, P. (2019). Learning by Cheating. arXiv:1912.12294.</li>
 <li><a id="ref-gandhi"></a>Gandhi, K., et al. (2025). Cognitive Behaviors that Enable Self-Improving Reasoners. arXiv:2503.01307.</li>
 <li><a id="ref-oprd"></a>Luo, Y., et al. (2026). OPRD: On-Policy Reminder Distillation for Long-Horizon Coding Agents. arXiv:2610.21496.</li>
