@@ -1,0 +1,266 @@
+{
+ "scholar": {
+  "updated": "2026-12-27",
+  "citations": 2021,
+  "h_index": 11,
+  "i10_index": 11,
+  "per_year": [
+   [
+    2022,
+    43
+   ],
+   [
+    2023,
+    284
+   ],
+   [
+    2024,
+    566
+   ],
+   [
+    2025,
+    581
+   ],
+   [
+    2026,
+    527
+   ]
+  ]
+ },
+ "papers": [
+  {
+   "title": "AdaPRA: Process Reward Agents with Adaptive Rubrics for Data Science",
+   "url": "https://arxiv.org/abs/2610.33245",
+   "venue": "arXiv",
+   "year": 2026,
+   "kind": "preprint",
+   "gs": "AdaPRA",
+   "citations": 0
+  },
+  {
+   "title": "Evaluating Code Slop in Long-Horizon Coding Agents",
+   "url": "https://arxiv.org/abs/2612.01914",
+   "venue": "COLM",
+   "year": 2026,
+   "kind": "workshop",
+   "gs": "Evaluating Code Slop",
+   "citations": 0
+  },
+  {
+   "title": "Steer, Don't Solve: Training Small Critic Models for Large Code Agents",
+   "url": "https://arxiv.org/abs/2606.21811",
+   "venue": "EMNLP",
+   "year": 2026,
+   "kind": "main",
+   "gs": "Steer, Don",
+   "citations": 5
+  },
+  {
+   "title": "ReaComp: Compiling LLM Reasoning into Symbolic Solvers for Efficient Program Synthesis",
+   "url": "https://arxiv.org/abs/2605.05485",
+   "venue": "ICLR",
+   "year": 2027,
+   "kind": "main",
+   "gs": "ReaComp",
+   "citations": 4
+  },
+  {
+   "title": "ChartEditBench: Evaluating Grounded Multi-Turn Chart Editing in Multimodal Language Models",
+   "url": "https://arxiv.org/abs/2602.15758",
+   "venue": "arXiv",
+   "year": 2026,
+   "kind": "preprint",
+   "gs": "ChartEditBench",
+   "citations": 7
+  },
+  {
+   "title": "PragWorld: A Benchmark Evaluating LLMs' Local World Model under Minimal Linguistic Alterations and Conversational Dynamics",
+   "url": "https://arxiv.org/abs/2511.13021",
+   "venue": "AAAI",
+   "year": 2026,
+   "kind": "main",
+   "gs": "PragWorld",
+   "citations": 5
+  },
+  {
+   "title": "MetaLint: Easy-to-Hard Generalization for Code Linting",
+   "url": "https://arxiv.org/abs/2507.11687",
+   "venue": "COLM",
+   "year": 2026,
+   "kind": "main",
+   "gs": "MetaLint",
+   "citations": 3
+  },
+  {
+   "title": "Secure and Useful Models are Reasonable: Aligning Code Models via Utility-Preserving Reasoning",
+   "url": "https://www.amazon.science/nova-ai-challenge/proceedings/secure-and-useful-models-are-reasonable-aligning-code-models-via-utility-preserving-reasoning",
+   "venue": "Amazon Nova AI Challenge",
+   "year": 2025,
+   "kind": "main",
+   "gs": "Secure and Useful",
+   "citations": 0
+  },
+  {
+   "title": "CRScore++: Reinforcement Learning with Verifiable Tool and AI Feedback for Code Review",
+   "url": "https://arxiv.org/abs/2506.00296",
+   "venue": "arXiv",
+   "year": 2025,
+   "kind": "preprint",
+   "gs": "CRScore++: Reinforcement",
+   "citations": 4
+  },
+  {
+   "title": "PBEBench: A Multi-Step Programming by Examples Reasoning Benchmark inspired by Historical Linguistics",
+   "url": "https://arxiv.org/abs/2505.23126",
+   "venue": "ACL",
+   "year": 2026,
+   "kind": "findings",
+   "gs": "PBEBench",
+   "citations": 5
+  },
+  {
+   "title": "An Empirical Study on Strong-Weak Model Collaboration for Repo-level Code Generation",
+   "url": "https://arxiv.org/abs/2505.20182",
+   "venue": "EMNLP",
+   "year": 2025,
+   "kind": "main",
+   "gs": "An Empirical Study on Strong",
+   "citations": 5
+  },
+  {
+   "title": "Programming by Examples Meets Historical Linguistics: A Large Language Model Based Approach to Sound Law Induction",
+   "url": "https://aclanthology.org/2025.acl-long.1432/",
+   "venue": "ACL",
+   "year": 2025,
+   "kind": "main",
+   "gs": "Programming by example meets",
+   "citations": 6
+  },
+  {
+   "title": "CRScore: Grounding the Evaluation of Code Review Comments in Code Claims and Smells",
+   "url": "https://aclanthology.org/2025.naacl-long.457/",
+   "venue": "NAACL",
+   "year": 2025,
+   "kind": "main",
+   "gs": "CRScore: Grounding",
+   "citations": 35
+  },
+  {
+   "title": "Providing tailored reflection instructions in collaborative learning using large language models",
+   "url": "https://bera-journals.onlinelibrary.wiley.com/doi/10.1111/bjet.13548",
+   "venue": "BJET",
+   "year": 2024,
+   "kind": "main",
+   "gs": "Providing tailored",
+   "citations": 33
+  },
+  {
+   "title": "Can Large Language Models Code Like a Linguist?: A Case Study in Low Resource Sound Law Induction",
+   "url": "https://arxiv.org/abs/2406.12725",
+   "venue": "arXiv",
+   "year": 2024,
+   "kind": "preprint",
+   "gs": "Can Large Language Models Code",
+   "citations": 3
+  },
+  {
+   "title": "On the Limitations of Embedding Based Methods for Measuring Functional Correctness for Code Generation",
+   "url": "https://arxiv.org/abs/2405.01580",
+   "venue": "arXiv",
+   "year": 2024,
+   "kind": "preprint",
+   "gs": "On the Limitations",
+   "citations": 17
+  },
+  {
+   "title": "Generating Situated Reflection Triggers about Alternative Solution Paths: A Case Study of Generative AI for Computer-Supported Collaborative Learning",
+   "url": "https://link.springer.com/chapter/10.1007/978-3-031-64302-6_4",
+   "venue": "AIED",
+   "year": 2024,
+   "kind": "main",
+   "gs": "Generating Situated",
+   "citations": 40
+  },
+  {
+   "title": "Tricking LLMs into Disobedience: Formalizing, Analyzing, and Detecting Jailbreaks",
+   "url": "https://aclanthology.org/2024.lrec-main.1462.pdf",
+   "venue": "LREC-COLING",
+   "year": 2024,
+   "kind": "main",
+   "gs": "Tricking LLMs",
+   "citations": 199
+  },
+  {
+   "title": "SkillCLIP: Skill Aware Modality Fusion Visual Question Answering (Student Abstract)",
+   "url": "https://ojs.aaai.org/index.php/AAAI/article/download/30486/32608",
+   "venue": "AAAI",
+   "year": 2024,
+   "kind": "workshop",
+   "gs": "SkillCLIP",
+   "citations": 1
+  },
+  {
+   "title": "Data Augmentation for Code Translation with Comparable Corpora and Multiple References",
+   "url": "https://aclanthology.org/2023.findings-emnlp.917.pdf",
+   "venue": "EMNLP",
+   "year": 2023,
+   "kind": "findings",
+   "gs": "Data Augmentation for Code",
+   "citations": 22
+  },
+  {
+   "title": "SYNC: A Structurally guided Hard Negative Curriculum for Generalizable Neural Code Search",
+   "url": "https://aclanthology.org/2023.ijcnlp-main.7.pdf",
+   "venue": "AACL",
+   "year": 2023,
+   "kind": "main",
+   "gs": "SYNC",
+   "citations": 3
+  },
+  {
+   "title": "Weakly Supervised Explainable Phrasal Reasoning with Neural Fuzzy Logic",
+   "url": "https://arxiv.org/pdf/2109.08927",
+   "venue": "ICLR",
+   "year": 2023,
+   "kind": "main",
+   "gs": "Weakly Supervised",
+   "citations": 23
+  },
+  {
+   "title": "Super-NaturalInstructions: Generalization via declarative instructions on 1600+ nlp tasks",
+   "url": "https://aclanthology.org/2022.emnlp-main.340/",
+   "venue": "EMNLP",
+   "year": 2022,
+   "kind": "main",
+   "gs": "Super-Natural",
+   "citations": 1540
+  },
+  {
+   "title": "Representation Learning for Conversational Data using Discourse Mutual Information Maximization",
+   "url": "https://aclanthology.org/2022.naacl-main.124.pdf",
+   "venue": "NAACL",
+   "year": 2022,
+   "kind": "main",
+   "gs": "Representation Learning for Conv",
+   "citations": 14
+  },
+  {
+   "title": "Towards Enabling Synchronous Digital Creative Collaboration: Codifying Conflicts in Co-Coloring",
+   "url": "https://scholar.archive.org/work/fwrfmx2ahjeyvfe5mtv5sbb2ta/access/wayback/https://dl.acm.org/doi/pdf/10.1145/3491101.3519789",
+   "venue": "CHI",
+   "year": 2022,
+   "kind": "workshop",
+   "gs": "Towards Enabling",
+   "citations": 2
+  },
+  {
+   "title": "Understanding the role of affect dimensions in detecting emotions from tweets: a multi-task approach",
+   "url": "https://arxiv.org/pdf/2105.03983",
+   "venue": "SIGIR",
+   "year": 2021,
+   "kind": "main",
+   "gs": "Understanding the role",
+   "citations": 26
+  }
+ ]
+}

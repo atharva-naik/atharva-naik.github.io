@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1'>
+<title>Stats | Atharva Naik</title>
+<meta name='description' content='Papers by venue and Google Scholar citations.'>
+<link rel='canonical' href='https://atharva-naik.github.io/stats.html'>
+<style>
+:root{--ink:#0b0b0b;--ink2:#52514e;--muted:#6c6a65;--rule:#e1e0d9;--bg:#fcfcfb;--accent:#2a78d6;--main:#1c5cab;--findings:#5598e7;--workshop:#8fbaf0;--preprint:#b9b7b0;--sans:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);margin:0}
+main{max-width:920px;margin:0 auto;padding:40px 22px 80px}
+a{color:var(--accent)}
+.home{font-size:.88rem;margin-bottom:2.2rem}.home a{color:var(--muted);text-decoration:none}.home a:hover{color:var(--accent)}
+h1{font-size:2.2rem;line-height:1.2;margin:0 0 2rem}
+h2{font-size:1.35rem;margin:3rem 0 1rem}
+h2 a{color:inherit;text-decoration-color:var(--rule);text-underline-offset:4px}
+.nums{display:flex;flex-wrap:wrap;gap:12px 56px;margin:0}
+.nums dt{color:var(--ink2);font-size:.9rem}.nums dd{margin:0;font-size:2.4rem;line-height:1.15;font-weight:650}
+.nums div{display:flex;flex-direction:column-reverse}
+.years{display:flex;align-items:flex-end;gap:24px;margin-top:2rem;max-width:520px;border-bottom:1px solid var(--rule)}
+.years div{flex:1;text-align:center;font-size:.9rem}
+.years i{display:block;max-width:44px;margin:4px auto 0;background:var(--main);border-radius:4px 4px 0 0}
+.ylab{display:flex;gap:24px;max-width:520px;color:var(--muted);font-size:.85rem;margin-top:6px}.ylab span{flex:1;text-align:center}
+.legend{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:.88rem;color:var(--ink2);margin:0 0 14px;padding:0;list-style:none}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px}
+.row{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center;padding:5px 0}
+.row>span{text-align:right;font-size:.95rem}
+.bar{display:flex;align-items:center;gap:2px}
+.bar button{all:unset;height:20px;cursor:default;position:relative}.bar button:nth-last-child(2){border-radius:0 4px 4px 0}
+.bar button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.bar b{font-weight:500;font-size:.9rem;margin-left:8px;color:var(--ink2)}
+#tip{position:fixed;z-index:9;max-width:320px;background:#fff;border:1px solid var(--rule);border-radius:6px;box-shadow:0 4px 16px rgba(0,0,0,.12);padding:8px 11px;font-size:.85rem;line-height:1.4;pointer-events:none}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th{text-align:left;font-weight:600;color:var(--ink2);padding:8px 14px 8px 0;border-bottom:1px solid var(--rule)}
+td{padding:8px 14px 8px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+td a{color:var(--ink);text-decoration-color:var(--rule);text-underline-offset:3px}td a:hover{color:var(--accent)}
+td:nth-child(2){white-space:nowrap}
+th:last-child,td:last-child{text-align:right;padding-right:0;font-variant-numeric:tabular-nums}
+@media (max-width:640px){.row{grid-template-columns:104px 1fr;gap:10px}.row>span{font-size:.85rem}td:nth-child(2){white-space:normal}.years,.ylab{gap:10px}}
+</style></head><body><main>
+<div class='home'><a href='/'>← Atharva Naik</a></div>
+<h1>Stats</h1>
+<h2 id='gs'><a href='https://scholar.google.com/citations?user=wTTF4yYAAAAJ&amp;hl=en'>Google Scholar</a></h2>
+<dl class='nums' id='nums'></dl>
+<h2>Citations per year</h2>
+<div class='years' id='years'></div><div class='ylab' id='ylab'></div>
+<h2>Papers per venue</h2>
+<ul class='legend' id='legend'></ul>
+<div id='venues'></div>
+<h2>Papers</h2>
+<table><thead><tr><th>Paper</th><th>Venue</th><th>Citations</th></tr></thead><tbody id='rows'></tbody></table>
+<div id='tip' role='tooltip' hidden></div>
+</main>
+<script>
+const KIND={main:'Main / journal',findings:'Findings',workshop:'Workshop / abstract',preprint:'Preprint'};
+const $=id=>document.getElementById(id), n=x=>x.toLocaleString('en-US');
+const el=(tag,text,css)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(css)e.style.cssText=css;return e};
+fetch('stats.json').then(r=>r.json()).then(({scholar:s,papers})=>{
+  const [y,m]=s.updated.split('-');
+  $('gs').append(' ('+new Date(y,m-1).toLocaleString('en-US',{month:'short',year:'numeric'})+')');
+  for(const [k,v] of [['Citations',s.citations],['h-index',s.h_index],['i10-index',s.i10_index],['Papers',papers.filter(p=>p.kind!='preprint').length],['Preprints',papers.filter(p=>p.kind=='preprint').length]]){
+    const d=el('div');d.append(el('dt',k),el('dd',n(v)));$('nums').append(d)}
+  const top=Math.max(...s.per_year.map(p=>p[1]));
+  for(const [yr,c] of s.per_year){const d=el('div',n(c));d.append(el('i',null,`height:${c/top*150}px`));$('years').append(d);$('ylab').append(el('span',yr))}
+  for(const k in KIND){const li=el('li');li.append(el('i',null,`background:var(--${k})`),KIND[k]);$('legend').append(li)}
+  const by={};papers.forEach(p=>(by[p.venue]??=[]).push(p));
+  const pre=v=>by[v].every(p=>p.kind=='preprint');
+  const order=Object.keys(by).sort((a,b)=>pre(a)-pre(b)||by[b].length-by[a].length||a.localeCompare(b));
+  const max=Math.max(...order.map(v=>by[v].length)), tip=$('tip');
+  for(const v of order){
+    const row=el('div'),bar=el('div');row.className='row';bar.className='bar';
+    for(const k in KIND){const ps=by[v].filter(p=>p.kind==k);if(!ps.length)continue;
+      const b=el('button',null,`width:${ps.length/max*88}%;background:var(--${k})`);
+      b.setAttribute('aria-label',`${v}, ${KIND[k]}: ${ps.map(p=>p.title+' ('+p.year+')').join('; ')}`);
+      const show=()=>{tip.replaceChildren(...ps.map(p=>el('div',`${p.title.split(':')[0]} (${p.year})`)));tip.hidden=false;
+        const r=b.getBoundingClientRect(),t=tip.getBoundingClientRect();
+        tip.style.left=Math.max(8,Math.min(r.left,innerWidth-t.width-8))+'px';
+        tip.style.top=(r.bottom+6+t.height>innerHeight?r.top-t.height-6:r.bottom+6)+'px'};
+      b.onmouseenter=b.onfocus=b.onclick=show;b.onmouseleave=b.onblur=()=>tip.hidden=true;
+      bar.append(b)}
+    bar.append(el('b',by[v].length));row.append(el('span',v),bar);$('venues').append(row)}
+  for(const p of [...papers].sort((a,b)=>b.citations-a.citations||b.year-a.year)){
+    const tr=el('tr'),t=el('td'),a=el('a',p.title);a.href=p.url;t.append(a);
+    tr.append(t,el('td',p.venue+' '+p.year+({findings:' Findings',workshop:p.venue=='COLM'?' Workshop':' Abstract'}[p.kind]||'')),el('td',n(p.citations)));$('rows').append(tr)}
+});
+</script></body></html>
