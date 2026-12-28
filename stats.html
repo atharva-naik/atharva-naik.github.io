@@ -59,7 +59,7 @@ th:last-child,td:last-child{text-align:right;padding-right:0;font-variant-numeri
 </main>
 <script>
 const KIND={main:'Main / journal',findings:'Findings',workshop:'Workshop / abstract',preprint:'Preprint'};
-const CL=['ACL','EMNLP','NAACL','AACL','EACL'];
+const CL=['ACL','EMNLP','NAACL','AACL','EACL','LREC-COLING'];
 const $=id=>document.getElementById(id), n=x=>x.toLocaleString('en-US');
 const el=(tag,text,css)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(css)e.style.cssText=css;return e};
 fetch('stats.json').then(r=>r.json()).then(({scholar:s,papers})=>{
