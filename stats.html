@@ -23,6 +23,12 @@ h2 a{color:inherit;text-decoration-color:var(--rule);text-underline-offset:4px}
 .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px}
 .row{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center;padding:5px 0}
 .row>span{text-align:right;font-size:.95rem}
+.group{padding-top:0}.group>span,.group b{font-weight:650!important;color:var(--ink)!important}.group .bar b{margin-left:0}
+.gap{margin-top:14px}
+.toggle{display:inline-flex;border:1px solid var(--rule);border-radius:7px;overflow:hidden;margin:1.8rem 0 1.2rem}
+.toggle button{all:unset;padding:6px 14px;font-size:.9rem;color:var(--ink2);cursor:pointer}
+.toggle button[aria-pressed=true]{background:var(--main);color:#fff}
+.toggle button:focus-visible{outline:2px solid var(--ink);outline-offset:-3px}
 .bar{display:flex;align-items:center;gap:2px}
 .bar button{all:unset;height:20px;cursor:default;position:relative}.bar button:nth-last-child(2){border-radius:0 4px 4px 0}
 .bar button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
@@ -43,6 +49,8 @@ th:last-child,td:last-child{text-align:right;padding-right:0;font-variant-numeri
 <h2>Citations per year</h2>
 <div class='years' id='years'></div><div class='ylab' id='ylab'></div>
 <h2>Papers per venue</h2>
+<dl class='nums' id='counts'></dl>
+<div class='toggle' role='group' aria-label='Authorship'><button aria-pressed='true'>All</button><button aria-pressed='false'>First author</button></div>
 <ul class='legend' id='legend'></ul>
 <div id='venues'></div>
 <h2>Papers</h2>
@@ -51,22 +59,30 @@ th:last-child,td:last-child{text-align:right;padding-right:0;font-variant-numeri
 </main>
 <script>
 const KIND={main:'Main / journal',findings:'Findings',workshop:'Workshop / abstract',preprint:'Preprint'};
+const CL=['ACL','EMNLP','NAACL','AACL','EACL'];
 const $=id=>document.getElementById(id), n=x=>x.toLocaleString('en-US');
 const el=(tag,text,css)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(css)e.style.cssText=css;return e};
 fetch('stats.json').then(r=>r.json()).then(({scholar:s,papers})=>{
   const [y,m]=s.updated.split('-');
   $('gs').append(' ('+new Date(y,m-1).toLocaleString('en-US',{month:'short',year:'numeric'})+')');
-  for(const [k,v] of [['Citations',s.citations],['h-index',s.h_index],['i10-index',s.i10_index],['Papers',papers.filter(p=>p.kind!='preprint').length],['Preprints',papers.filter(p=>p.kind=='preprint').length]]){
-    const d=el('div');d.append(el('dt',k),el('dd',n(v)));$('nums').append(d)}
+  const nums=(id,list)=>{for(const [k,v] of list){const d=el('div');d.append(el('dt',k),el('dd',n(v)));$(id).append(d)}};
+  const isPre=p=>p.kind=='preprint', first=papers.filter(p=>p.first);
+  nums('nums',[['Citations',s.citations],['h-index',s.h_index],['i10-index',s.i10_index]]);
+  nums('counts',[['Papers',papers.filter(p=>!isPre(p)).length],['Preprints',papers.filter(isPre).length],['First-author papers',first.filter(p=>!isPre(p)).length],['First-author preprints',first.filter(isPre).length]]);
   const top=Math.max(...s.per_year.map(p=>p[1]));
   for(const [yr,c] of s.per_year){const d=el('div',n(c));d.append(el('i',null,`height:${c/top*150}px`));$('years').append(d);$('ylab').append(el('span',yr))}
   for(const k in KIND){const li=el('li');li.append(el('i',null,`background:var(--${k})`),KIND[k]);$('legend').append(li)}
+  const count={};papers.forEach(p=>count[p.venue]=(count[p.venue]||0)+1);
+  const max=Math.max(...Object.values(count)), tip=$('tip');
+  const draw=papers=>{
+  $('venues').replaceChildren();$('rows').replaceChildren();tip.hidden=true;
   const by={};papers.forEach(p=>(by[p.venue]??=[]).push(p));
-  const pre=v=>by[v].every(p=>p.kind=='preprint');
-  const order=Object.keys(by).sort((a,b)=>pre(a)-pre(b)||by[b].length-by[a].length||a.localeCompare(b));
-  const max=Math.max(...order.map(v=>by[v].length)), tip=$('tip');
+  const pre=v=>by[v].every(isPre), cl=v=>CL.includes(v);
+  const order=Object.keys(by).sort((a,b)=>cl(b)-cl(a)||pre(a)-pre(b)||by[b].length-by[a].length||a.localeCompare(b));
+  const inCL=papers.filter(p=>cl(p.venue)).length;
+  if(inCL){const g=el('div'),c=el('div');g.className='row group';c.className='bar';c.append(el('b',inCL));g.append(el('span','*CL'),c);$('venues').append(g)}
   for(const v of order){
-    const row=el('div'),bar=el('div');row.className='row';bar.className='bar';
+    const row=el('div'),bar=el('div');row.className='row'+(inCL&&v==order.find(x=>!cl(x))?' gap':'');bar.className='bar';
     for(const k in KIND){const ps=by[v].filter(p=>p.kind==k);if(!ps.length)continue;
       const b=el('button',null,`width:${ps.length/max*88}%;background:var(--${k})`);
       b.setAttribute('aria-label',`${v}, ${KIND[k]}: ${ps.map(p=>p.title+' ('+p.year+')').join('; ')}`);
@@ -80,5 +96,9 @@ fetch('stats.json').then(r=>r.json()).then(({scholar:s,papers})=>{
   for(const p of [...papers].sort((a,b)=>b.citations-a.citations||b.year-a.year)){
     const tr=el('tr'),t=el('td'),a=el('a',p.title);a.href=p.url;t.append(a);
     tr.append(t,el('td',p.venue+' '+p.year+({findings:' Findings',workshop:p.venue=='COLM'?' Workshop':' Abstract'}[p.kind]||'')),el('td',n(p.citations)));$('rows').append(tr)}
+  };
+  const btns=[...document.querySelectorAll('.toggle button')];
+  btns.forEach((b,i)=>b.onclick=()=>{btns.forEach(x=>x.setAttribute('aria-pressed',x==b));draw(i?first:papers)});
+  draw(papers);
 });
 </script></body></html>

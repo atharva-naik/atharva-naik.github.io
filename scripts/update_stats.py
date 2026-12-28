@@ -1,5 +1,5 @@
 """Refresh the Google Scholar numbers in stats.json. Run: python3 scripts/update_stats.py
-To add a paper, add an entry under "papers" in stats.json ("gs" = how its Scholar title starts)."""
+To add a paper, add an entry under "papers" in stats.json ("gs" = how its Scholar title starts, "first" = first author)."""
 import datetime, html, json, pathlib, re, subprocess, sys
 
 URL = "https://scholar.google.com/citations?user=wTTF4yYAAAAJ&hl=en&pagesize=100"

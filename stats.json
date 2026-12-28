@@ -35,7 +35,8 @@
    "year": 2026,
    "kind": "preprint",
    "gs": "AdaPRA",
-   "citations": 0
+   "citations": 0,
+   "first": true
   },
   {
    "title": "Evaluating Code Slop in Long-Horizon Coding Agents",
@@ -44,7 +45,8 @@
    "year": 2026,
    "kind": "workshop",
    "gs": "Evaluating Code Slop",
-   "citations": 0
+   "citations": 0,
+   "first": false
   },
   {
    "title": "Steer, Don't Solve: Training Small Critic Models for Large Code Agents",
@@ -53,7 +55,8 @@
    "year": 2026,
    "kind": "main",
    "gs": "Steer, Don",
-   "citations": 5
+   "citations": 5,
+   "first": false
   },
   {
    "title": "ReaComp: Compiling LLM Reasoning into Symbolic Solvers for Efficient Program Synthesis",
@@ -62,7 +65,8 @@
    "year": 2027,
    "kind": "main",
    "gs": "ReaComp",
-   "citations": 4
+   "citations": 4,
+   "first": true
   },
   {
    "title": "ChartEditBench: Evaluating Grounded Multi-Turn Chart Editing in Multimodal Language Models",
@@ -71,7 +75,8 @@
    "year": 2026,
    "kind": "preprint",
    "gs": "ChartEditBench",
-   "citations": 7
+   "citations": 7,
+   "first": false
   },
   {
    "title": "PragWorld: A Benchmark Evaluating LLMs' Local World Model under Minimal Linguistic Alterations and Conversational Dynamics",
@@ -80,7 +85,8 @@
    "year": 2026,
    "kind": "main",
    "gs": "PragWorld",
-   "citations": 5
+   "citations": 5,
+   "first": false
   },
   {
    "title": "MetaLint: Easy-to-Hard Generalization for Code Linting",
@@ -89,7 +95,8 @@
    "year": 2026,
    "kind": "main",
    "gs": "MetaLint",
-   "citations": 3
+   "citations": 3,
+   "first": true
   },
   {
    "title": "Secure and Useful Models are Reasonable: Aligning Code Models via Utility-Preserving Reasoning",
@@ -98,7 +105,8 @@
    "year": 2025,
    "kind": "main",
    "gs": "Secure and Useful",
-   "citations": 0
+   "citations": 0,
+   "first": true
   },
   {
    "title": "CRScore++: Reinforcement Learning with Verifiable Tool and AI Feedback for Code Review",
@@ -107,7 +115,8 @@
    "year": 2025,
    "kind": "preprint",
    "gs": "CRScore++: Reinforcement",
-   "citations": 4
+   "citations": 4,
+   "first": false
   },
   {
    "title": "PBEBench: A Multi-Step Programming by Examples Reasoning Benchmark inspired by Historical Linguistics",
@@ -116,7 +125,8 @@
    "year": 2026,
    "kind": "findings",
    "gs": "PBEBench",
-   "citations": 5
+   "citations": 5,
+   "first": true
   },
   {
    "title": "An Empirical Study on Strong-Weak Model Collaboration for Repo-level Code Generation",
@@ -125,7 +135,8 @@
    "year": 2025,
    "kind": "main",
    "gs": "An Empirical Study on Strong",
-   "citations": 5
+   "citations": 5,
+   "first": false
   },
   {
    "title": "Programming by Examples Meets Historical Linguistics: A Large Language Model Based Approach to Sound Law Induction",
@@ -134,7 +145,8 @@
    "year": 2025,
    "kind": "main",
    "gs": "Programming by example meets",
-   "citations": 6
+   "citations": 6,
+   "first": true
   },
   {
    "title": "CRScore: Grounding the Evaluation of Code Review Comments in Code Claims and Smells",
@@ -143,7 +155,8 @@
    "year": 2025,
    "kind": "main",
    "gs": "CRScore: Grounding",
-   "citations": 35
+   "citations": 35,
+   "first": true
   },
   {
    "title": "Providing tailored reflection instructions in collaborative learning using large language models",
@@ -152,7 +165,8 @@
    "year": 2024,
    "kind": "main",
    "gs": "Providing tailored",
-   "citations": 33
+   "citations": 33,
+   "first": true
   },
   {
    "title": "Can Large Language Models Code Like a Linguist?: A Case Study in Low Resource Sound Law Induction",
@@ -161,7 +175,8 @@
    "year": 2024,
    "kind": "preprint",
    "gs": "Can Large Language Models Code",
-   "citations": 3
+   "citations": 3,
+   "first": true
   },
   {
    "title": "On the Limitations of Embedding Based Methods for Measuring Functional Correctness for Code Generation",
@@ -170,7 +185,8 @@
    "year": 2024,
    "kind": "preprint",
    "gs": "On the Limitations",
-   "citations": 17
+   "citations": 17,
+   "first": true
   },
   {
    "title": "Generating Situated Reflection Triggers about Alternative Solution Paths: A Case Study of Generative AI for Computer-Supported Collaborative Learning",
@@ -179,7 +195,8 @@
    "year": 2024,
    "kind": "main",
    "gs": "Generating Situated",
-   "citations": 40
+   "citations": 40,
+   "first": true
   },
   {
    "title": "Tricking LLMs into Disobedience: Formalizing, Analyzing, and Detecting Jailbreaks",
@@ -188,7 +205,8 @@
    "year": 2024,
    "kind": "main",
    "gs": "Tricking LLMs",
-   "citations": 199
+   "citations": 199,
+   "first": false
   },
   {
    "title": "SkillCLIP: Skill Aware Modality Fusion Visual Question Answering (Student Abstract)",
@@ -197,7 +215,8 @@
    "year": 2024,
    "kind": "workshop",
    "gs": "SkillCLIP",
-   "citations": 1
+   "citations": 1,
+   "first": true
   },
   {
    "title": "Data Augmentation for Code Translation with Comparable Corpora and Multiple References",
@@ -206,7 +225,8 @@
    "year": 2023,
    "kind": "findings",
    "gs": "Data Augmentation for Code",
-   "citations": 22
+   "citations": 22,
+   "first": false
   },
   {
    "title": "SYNC: A Structurally guided Hard Negative Curriculum for Generalizable Neural Code Search",
@@ -215,7 +235,8 @@
    "year": 2023,
    "kind": "main",
    "gs": "SYNC",
-   "citations": 3
+   "citations": 3,
+   "first": true
   },
   {
    "title": "Weakly Supervised Explainable Phrasal Reasoning with Neural Fuzzy Logic",
@@ -224,7 +245,8 @@
    "year": 2023,
    "kind": "main",
    "gs": "Weakly Supervised",
-   "citations": 23
+   "citations": 23,
+   "first": false
   },
   {
    "title": "Super-NaturalInstructions: Generalization via declarative instructions on 1600+ nlp tasks",
@@ -233,7 +255,8 @@
    "year": 2022,
    "kind": "main",
    "gs": "Super-Natural",
-   "citations": 1540
+   "citations": 1540,
+   "first": false
   },
   {
    "title": "Representation Learning for Conversational Data using Discourse Mutual Information Maximization",
@@ -242,7 +265,8 @@
    "year": 2022,
    "kind": "main",
    "gs": "Representation Learning for Conv",
-   "citations": 14
+   "citations": 14,
+   "first": false
   },
   {
    "title": "Towards Enabling Synchronous Digital Creative Collaboration: Codifying Conflicts in Co-Coloring",
@@ -251,7 +275,8 @@
    "year": 2022,
    "kind": "workshop",
    "gs": "Towards Enabling",
-   "citations": 2
+   "citations": 2,
+   "first": false
   },
   {
    "title": "Understanding the role of affect dimensions in detecting emotions from tweets: a multi-task approach",
@@ -260,7 +285,8 @@
    "year": 2021,
    "kind": "main",
    "gs": "Understanding the role",
-   "citations": 26
+   "citations": 26,
+   "first": false
   }
  ]
 }
